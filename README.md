@@ -1,12 +1,12 @@
 # How to Use
 
 ```
-./windows-safe-fifo.exe -h
+./windows-safe-pipe.exe -h
 NAME:
-   windows-safe-fifo - CLI tool to echo windows os info scripts
+   windows-safe-pipe - CLI tool to echo windows os info scripts
 
 USAGE:
-   windows-safe-fifo [global options] command [command options]
+   windows-safe-pipe [global options] command [command options]
 
 VERSION:
    0.1.0

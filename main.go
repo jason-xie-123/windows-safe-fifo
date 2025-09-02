@@ -4,17 +4,18 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
-	packageVersion "windows-safe-fifo/version"
+	packageVersion "windows-safe-pipe/version"
 
 	"github.com/urfave/cli/v2"
 )
 
 func main() {
 	app := &cli.App{
-		Name:    "windows-safe-fifo",
-		Usage:   "CLI tool to echo windows safe fifo scripts",
+		Name:    "windows-safe-pipe",
+		Usage:   "CLI tool to echo windows safe pipe scripts",
 		Version: packageVersion.Version,
 		Flags: []cli.Flag{
 			&cli.StringFlag{
@@ -22,24 +23,50 @@ func main() {
 				Usage: "support action: read / write / exit",
 			},
 			&cli.StringFlag{
+				Name:  "pipe",
+				Usage: "pipe name",
+			},
+			&cli.StringFlag{
 				Name:  "message",
 				Usage: "the write message",
 			},
 		},
-		Action: func(c *cli.Context) error {
+		Action: func(c *cli.Context) (err error) {
 			action := c.String("action")
 			if len(action) == 0 {
 				return fmt.Errorf("invalid value for --action: %s. Valid options are 'read', 'write', 'exit'", action)
 			}
 
-			if action == "read" {
-			} else if action == "write" {
-			} else if action == "exit" {
-			} else {
-				return fmt.Errorf("invalid value for --action: %s. Valid options are 'read', 'write', 'exit'", action)
+			pipeName := c.String("pipe")
+			if len(pipeName) == 0 {
+				return fmt.Errorf("invalid value for --pipe: %s", pipeName)
 			}
 
-			return nil
+			message := c.String("message")
+
+			ctx, cancel := context.WithCancel(context.Background())
+			defer func() {
+				select {
+				case <-ctx.Done():
+					return
+				default:
+					cancel()
+				}
+			}()
+
+			if action == "read" {
+				err = startServer(ctx, pipeName)
+				return
+			} else if action == "write" || action == "exit" {
+				err = setDataToServer(ctx, pipeName, &Model{
+					Action:  action,
+					Message: message,
+				})
+				return
+			} else {
+				err = fmt.Errorf("invalid value for --action: %s. Valid options are 'read', 'write', 'exit'", action)
+				return
+			}
 		},
 	}
 

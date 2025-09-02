@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	packageVersion "windows-safe-fifo/version"
+	packageVersion "windows-safe-pipe/version"
 )
 
 func main() {
